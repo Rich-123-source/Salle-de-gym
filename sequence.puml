@@ -1,0 +1,57 @@
+@startuml
+title Diagramme de Séquence : Valider l'Accès à une Salle
+
+actor ":Client" as Client
+participant ":Système de Contrôle d'Accès (Lecteur)" as LecteurQR
+participant ":Système Central (Backend)" as SystemeCentral
+
+activate Client
+Client -> LecteurQR : presenteQRCode()
+activate LecteurQR
+
+LecteurQR -> SystemeCentral : verifierAcces(identifiantScanne)
+activate SystemeCentral
+note right of SystemeCentral
+  Le système central va maintenant
+  vérifier toutes les règles métier
+  associées à cet identifiant.
+end note
+
+alt Abonnement valide ET droits d'accès OK
+    SystemeCentral -> SystemeCentral : verifierAbonnement()
+    SystemeCentral -> SystemeCentral : verifierPaiements()
+    SystemeCentral -> SystemeCentral : verifierDroitsAccesSalle()
+    SystemeCentral -> SystemeCentral : enregistrerJournalAcces()
+
+    SystemeCentral --> LecteurQR : { reponse: "AUTORISE", message: "Bienvenue Jean !" }
+
+else Ticket unitaire valide
+    SystemeCentral -> SystemeCentral : verifierValiditeTicket()
+    SystemeCentral -> SystemeCentral : marquerTicketCommeUtilise()
+
+    SystemeCentral --> LecteurQR : { reponse: "AUTORISE", message: "Ticket journalier validé" }
+
+else Abonnement expiré
+    SystemeCentral --> LecteurQR : { reponse: "REFUSE", message: "Abonnement expiré" }
+
+else Problème de paiement
+    SystemeCentral --> LecteurQR : { reponse: "REFUSE", message: "Veuillez régulariser votre paiement" }
+
+else Formule inadaptée
+    SystemeCentral --> LecteurQR : { reponse: "REFUSE", message: "Votre formule ne permet pas l'accès à cette salle" }
+
+end
+
+deactivate SystemeCentral
+
+alt Réponse reçue est "AUTORISE"
+    LecteurQR -> LecteurQR : debloquerTourniquet()
+    LecteurQR --> Client : Affiche "Bienvenue !" + Lumière Verte
+else Réponse reçue est "REFUSE"
+    LecteurQR --> Client : Affiche le message d'erreur reçu + Lumière Rouge
+end
+
+deactivate LecteurQR
+deactivate Client
+
+@enduml

@@ -1,0 +1,34 @@
+# Notes de développement - Salle_De_gym
+
+## Dernières modifications importantes
+- Correction de la gestion de l'entité Membre pour éviter les doublons et les erreurs de session Hibernate.
+- Ajout de la méthode findByClient dans MembreDao et MembreService pour vérifier l'existence d'un membre avant création.
+- Correction de la persistance du client lors de la création d'un membre (utilisation de merge).
+- Ajout de la vérification dans DemandesInscriptionPanel pour empêcher la création de plusieurs membres pour un même client.
+
+## Fonctionnalités principales
+- Gestion des membres, clients, abonnements, équipements, horaires, paiements, etc.
+- Interface admin (gestion, validation des inscriptions, etc.)
+- Interface client (inscription, souscription, historique, etc.)
+
+## Points d'attention
+- Toujours vérifier qu'un client n'est pas déjà membre avant d'en créer un nouveau.
+- Utiliser les services pour toute opération métier (éviter d'accéder directement aux DAO dans les vues).
+- En cas d'erreur Hibernate liée à la session, penser à merger ou détacher les entités.
+
+## Prochaines étapes possibles
+- Finaliser la gestion des abonnements (CRUD complet, validation, paiement).
+- Améliorer la gestion des erreurs et des messages utilisateur.
+- Ajouter des tests unitaires pour les services principaux.
+- Préparer le projet pour un déploiement (ex : sur GitHub, documentation technique, etc.).
+
+## Astuce
+- Pour relancer rapidement le projet :
+  1. Ouvrir le dossier `Salle_De_gym` dans votre IDE.
+  2. Vérifier la configuration de la base de données dans `META-INF/persistence.xml`.
+  3. Lancer la classe `Main.java` ou le dashboard admin/client selon le besoin.
+
+---
+
+**Dernière mise à jour : 02/08/2025**
+

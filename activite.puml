@@ -1,0 +1,74 @@
+@startuml
+title Diagramme d'Activité Finalisé : Souscrire un Abonnement
+
+|Client|
+start
+:Demande à souscrire un abonnement;
+
+|Système|
+if (Le client a déjà un abonnement actif ?) then (oui)
+  :Affiche message sur l'abonnement existant;
+  stop
+else (non)
+endif
+:Affiche les différentes formules;
+
+|Client|
+:Sélectionne une formule;
+
+|Système|
+:Affiche le résumé de la commande;
+
+|Client|
+if (Possède un code promo ?) then (oui)
+  :Saisit le code promotionnel;
+  |Système|
+  if (Le code est valide ?) then (oui)
+    #palegreen:Applique la réduction;
+    :Met à jour le montant total;
+  else (non)
+    #lightcoral:Affiche "Code invalide";
+  endif
+endif
+
+|Client|
+:Clique sur "Procéder au paiement";
+
+' Utilisation d'une boucle repeat/repeat while pour la tentative de paiement
+' C'est la méthode la plus fiable et la plus claire.
+repeat
+    |Client|
+    :Choisit la méthode de paiement;
+    :Saisit les informations de paiement;
+    note left: Le client peut décider d'abandonner à tout moment.
+
+    |Système|
+    :Transmet la demande de manière sécurisée;
+
+    |Système de Paiement Externe|
+    :Traite la transaction;
+
+    |Système|
+    if (Paiement accepté ?) then (oui)
+        #lightgreen:Enregistre le paiement;
+        #lightgreen:Crée le nouvel abonnement;
+        #lightgreen:Met à jour le statut du client à "Actif";
+        #lightgreen:Génère le QR code / badge numérique;
+        #lightgreen:Envoie l'email de confirmation et la facture;
+        #lightgreen:Affiche la page de confirmation de succès;
+
+        |Client|
+        :Peut désormais utiliser son abonnement;
+    else (non)
+        #lightcoral:Affiche un message d'erreur (paiement refusé);
+
+        |Client|
+    endif
+' La boucle continue tant que le paiement a échoué ET que le client veut réessayer
+repeat while (Veut réessayer ?) is (oui)
+
+' Si le client sort de la boucle (en répondant "non" à "Veut réessayer ?")
+:Abandonne le processus;
+stop
+
+@enduml

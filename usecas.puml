@@ -1,0 +1,65 @@
+@startuml
+' Amélioration visuelle
+skinparam actorStyle awesome
+left to right direction
+
+title Diagramme de Cas d'Utilisation Global du Système de Fitness
+
+actor Administrateur
+actor Client
+' Le Membre est un type de Client (héritage)
+actor Membre
+Membre --|> Client
+
+rectangle "Système de Gestion Fitness" {
+  ' --- Cas d'utilisation de l'Administrateur ---
+  usecase "Gérer les membres" as UC_GererMembres
+  usecase "Gérer les formules d'abonnement" as UC_GererAbonnements
+  usecase "Gérer les salles de sport" as UC_GererSalles
+  usecase "Traiter les demandes d'inscription" as UC_TraiterDemandes
+  usecase "Suivre les paiements" as UC_SuivrePaiements
+  usecase "Générer des rapports" as UC_GenererRapports
+
+  ' --- Cas d'utilisation du Client (et donc du Membre par héritage) ---
+  usecase "Consulter les informations publiques" as UC_ConsulterInfos
+  usecase "Faire une demande d'inscription" as UC_FaireDemande
+  usecase "Acheter un ticket unitaire" as UC_AcheterTicket
+
+  ' --- Cas d'utilisation spécifiques au Membre ---
+  usecase "Consulter son espace personnel" as UC_ConsulterEspace
+  usecase "Afficher son QR Code d'accès" as UC_AfficherQR
+  usecase "Effectuer un paiement en ligne" as UC_PayerEnLigne
+  usecase "Gérer ses réservations de séances" as UC_GererReservations
+
+  ' --- Cas d'utilisation techniques/transversaux ---
+  usecase "S'authentifier" as UC_Auth
+}
+
+' --- Associations Administrateur ---
+Administrateur -- UC_GererMembres
+Administrateur -- UC_GererAbonnements
+Administrateur -- UC_GererSalles
+Administrateur -- UC_TraiterDemandes
+Administrateur -- UC_SuivrePaiements
+Administrateur -- UC_GenererRapports
+Administrateur -- UC_Auth
+
+' --- Associations Client ---
+Client -- UC_ConsulterInfos
+Client -- UC_FaireDemande
+Client -- UC_AcheterTicket
+
+' --- Associations Membre ---
+Membre -- UC_ConsulterEspace
+Membre -- UC_AfficherQR
+Membre -- UC_PayerEnLigne
+Membre -- UC_GererReservations
+
+' --- Relations de dépendance (include) ---
+' Pour accéder aux fonctions de gestion ou à l'espace perso, il faut s'authentifier
+UC_GererMembres .> UC_Auth : <<include>>
+UC_ConsulterEspace .> UC_Auth : <<include>>
+UC_PayerEnLigne .> UC_Auth : <<include>>
+UC_GererReservations .> UC_Auth : <<include>>
+
+@enduml
